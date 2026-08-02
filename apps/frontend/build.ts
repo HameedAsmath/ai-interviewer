@@ -122,6 +122,15 @@ const entrypoints = [...new Bun.Glob("**.html").scanSync("src")]
   .filter(dir => !dir.includes("node_modules"));
 console.log(`📄 Found ${entrypoints.length} HTML ${entrypoints.length === 1 ? "file" : "files"} to process\n`);
 
+// Browsers have no global `process` - inline every BUN_PUBLIC_* var at build
+// time (same convention Bun's dev server applies automatically) so client
+// code can reference process.env.BUN_PUBLIC_* without crashing at runtime.
+const publicEnvDefines = Object.fromEntries(
+  Object.entries(process.env)
+    .filter(([key]) => key.startsWith("BUN_PUBLIC_"))
+    .map(([key, value]) => [`process.env.${key}`, JSON.stringify(value)]),
+);
+
 const result = await Bun.build({
   entrypoints,
   outdir,
@@ -131,6 +140,7 @@ const result = await Bun.build({
   sourcemap: "linked",
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
+    ...publicEnvDefines,
   },
   ...cliConfig,
 });
