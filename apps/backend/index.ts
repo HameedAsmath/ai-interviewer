@@ -106,7 +106,16 @@ app.post("/api/v1/pre-interview", requireAuth, async (req, res) => {
 
     const githubUsername = githubUrl.split("/").pop()!;
 
-    const githubData = await scrapeGithub(githubUsername);
+    let githubData;
+    try {
+        githubData = await scrapeGithub(githubUsername);
+    } catch (error) {
+        console.error("scrapeGithub failed:", error);
+        res.status(502).json({
+            message: "Couldn't fetch that GitHub profile right now. Please try again."
+        });
+        return;
+    }
 
     const interview = await prisma.interview.create({
         data: {
