@@ -1,2 +1,1 @@
-
-export const BACKEND_URL = "http://localhost:3001"
+export const BACKEND_URL = "https://ai-interviewer-backend-zw4b.onrender.com";
