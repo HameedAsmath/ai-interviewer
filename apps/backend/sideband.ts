@@ -15,6 +15,9 @@ export async function initSideband(callId: string, interviewId: string) {
         }
     })
 
+    // Without this, one failed OpenAI connection would crash the whole server
+    ws.on("error", (error) => console.error("sideband connection failed:", error.message));
+
     ws.on("open", function open() {
         console.log("Connected to server.");
     

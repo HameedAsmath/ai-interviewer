@@ -18,7 +18,9 @@ import {
 
 const app = express();
 app.use(express.json());
-app.use(cors({ origin: process.env.FRONTEND_URL, credentials: true }));
+// One or more frontend addresses, separated by commas
+const origins = (process.env.FRONTEND_URL ?? "").split(",").map((url) => url.trim()).filter(Boolean);
+app.use(cors({ origin: origins, credentials: true }));
 app.use(cookieParser());
 app.use(express.text({ type: ["application/sdp", "text/plain"] }));
 
